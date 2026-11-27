@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マッサージガン 筋群別 回復プロトコル</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-950 text-white min-h-screen p-4">
+<h1 class="text-lg font-bold text-center text-sky-300 mt-2 mb-1">マッサージガン 筋群別回復プロトコル</h1>
+<p class="text-xs text-gray-400 text-center mb-4">部位選択 → 推奨設定表示 → セッション記録</p>
+
+<div class="max-w-lg mx-auto">
+
+<!-- Scenario selector -->
+<div class="bg-gray-900 rounded-xl p-3 mb-3">
+  <p class="text-xs text-gray-400 mb-2">使用シーン</p>
+  <div class="grid grid-cols-3 gap-2" role="group" aria-label="使用シーン選択">
+    <button onclick="selectScenario('post')" id="scene-post" class="scene-btn bg-sky-700 text-white py-2 rounded-lg text-sm font-bold" aria-pressed="true">運動後</button>
+    <button onclick="selectScenario('pre-sleep')" id="scene-pre-sleep" class="scene-btn bg-gray-700 text-white py-2 rounded-lg text-sm font-bold" aria-pressed="false">就寝前</button>
+    <button onclick="selectScenario('morning')" id="scene-morning" class="scene-btn bg-gray-700 text-white py-2 rounded-lg text-sm font-bold" aria-pressed="false">起床後</button>
+  </div>
+</div>
+
+<!-- Body diagram -->
+<div class="bg-gray-900 rounded-xl p-4 mb-3">
+  <div class="flex justify-center gap-4 mb-3">
+    <button onclick="setView('front')" id="view-front" class="text-sm px-3 py-1 rounded-lg bg-sky-700" aria-pressed="true">前面</button>
+    <button onclick="setView('back')" id="view-back" class="text-sm px-3 py-1 rounded-lg bg-gray-700" aria-pressed="false">背面</button>
+  </div>
+  <div class="flex justify-center">
+    <svg id="body-svg" viewBox="0 0 200 400" width="150" height="300" aria-label="体の図、筋群をクリックして選択">
+      <!-- Front view -->
+      <g id="front-view">
+        <!-- Head -->
+        <ellipse cx="100" cy="30" rx="22" ry="26" fill="#374151" stroke="#6b7280" stroke-width="1"/>
+        <!-- Neck -->
+        <rect x="90" y="52" width="20" height="15" rx="4" fill="#374151" stroke="#6b7280" stroke-width="1"/>
+        <!-- Chest/Pecs -->
+        <g class="muscle-group" data-muscle="chest" onclick="selectMuscle('chest')" style="cursor:pointer" role="button" aria-label="胸（大胸筋）を選択" tabindex="0">
+          <ellipse cx="85" cy="90" rx="22" ry="18" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <ellipse cx="115" cy="90" rx="22" ry="18" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="100" y="93" text-anchor="middle" font-size="8" fill="#93c5fd">胸</text>
+        </g>
+        <!-- Abs -->
+        <g class="muscle-group" data-muscle="abs" onclick="selectMuscle('abs')" style="cursor:pointer" role="button" aria-label="腹筋を選択" tabindex="0">
+          <rect x="82" y="110" width="36" height="45" rx="6" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="100" y="137" text-anchor="middle" font-size="8" fill="#93c5fd">腹</text>
+        </g>
+        <!-- L Shoulder -->
+        <g class="muscle-group" data-muscle="shoulder" onclick="selectMuscle('shoulder')" style="cursor:pointer" role="button" aria-label="肩（三角筋）を選択" tabindex="0">
+          <ellipse cx="62" cy="88" rx="16" ry="14" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <ellipse cx="138" cy="88" rx="16" ry="14" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="62" y="92" text-anchor="middle" font-size="7" fill="#93c5fd">肩</text>
+        </g>
+        <!-- L Bicep -->
+        <g class="muscle-group" data-muscle="bicep" onclick="selectMuscle('bicep')" style="cursor:pointer" role="button" aria-label="上腕二頭筋を選択" tabindex="0">
+          <ellipse cx="58" cy="118" rx="11" ry="20" fill="#1a3550" stroke="#38bdf8" stroke-width="1.5"/>
+          <ellipse cx="142" cy="118" rx="11" ry="20" fill="#1a3550" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="58" y="121" text-anchor="middle" font-size="7" fill="#7dd3fc">腕</text>
+        </g>
+        <!-- Forearm -->
+        <ellipse cx="52" cy="155" rx="9" ry="18" fill="#1a2535" stroke="#374151" stroke-width="1"/>
+        <ellipse cx="148" cy="155" rx="9" ry="18" fill="#1a2535" stroke="#374151" stroke-width="1"/>
+        <!-- Quad L -->
+        <g class="muscle-group" data-muscle="quad" onclick="selectMuscle('quad')" style="cursor:pointer" role="button" aria-label="大腿四頭筋を選択" tabindex="0">
+          <ellipse cx="85" cy="225" rx="17" ry="38" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <ellipse cx="115" cy="225" rx="17" ry="38" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="85" y="228" text-anchor="middle" font-size="7" fill="#93c5fd">太腿</text>
+        </g>
+        <!-- Calf front L -->
+        <g class="muscle-group" data-muscle="calf" onclick="selectMuscle('calf')" style="cursor:pointer" role="button" aria-label="ふくらはぎを選択" tabindex="0">
+          <ellipse cx="85" cy="313" rx="12" ry="30" fill="#1a3550" stroke="#38bdf8" stroke-width="1.5"/>
+          <ellipse cx="115" cy="313" rx="12" ry="30" fill="#1a3550" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="85" y="316" text-anchor="middle" font-size="7" fill="#7dd3fc">脛</text>
+        </g>
+        <!-- Feet -->
+        <ellipse cx="82" cy="373" rx="17" ry="10" fill="#374151"/>
+        <ellipse cx="118" cy="373" rx="17" ry="10" fill="#374151"/>
+      </g>
+
+      <!-- Back view -->
+      <g id="back-view" style="display:none">
+        <!-- Head -->
+        <ellipse cx="100" cy="30" rx="22" ry="26" fill="#374151" stroke="#6b7280" stroke-width="1"/>
+        <!-- Neck -->
+        <rect x="90" y="52" width="20" height="15" rx="4" fill="#374151" stroke="#6b7280" stroke-width="1"/>
+        <!-- Traps/Upper back -->
+        <g class="muscle-group" data-muscle="trap" onclick="selectMuscle('trap')" style="cursor:pointer" role="button" aria-label="僧帽筋を選択" tabindex="0">
+          <ellipse cx="100" cy="82" rx="38" ry="20" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="100" y="85" text-anchor="middle" font-size="8" fill="#93c5fd">僧帽</text>
+        </g>
+        <!-- Lats -->
+        <g class="muscle-group" data-muscle="lat" onclick="selectMuscle('lat')" style="cursor:pointer" role="button" aria-label="広背筋を選択" tabindex="0">
+          <ellipse cx="78" cy="115" rx="20" ry="28" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <ellipse cx="122" cy="115" rx="20" ry="28" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="100" y="118" text-anchor="middle" font-size="8" fill="#93c5fd">背中</text>
+        </g>
+        <!-- Glutes -->
+        <g class="muscle-group" data-muscle="glute" onclick="selectMuscle('glute')" style="cursor:pointer" role="button" aria-label="臀筋を選択" tabindex="0">
+          <ellipse cx="85" cy="175" rx="22" ry="20" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <ellipse cx="115" cy="175" rx="22" ry="20" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+          <text x="100" y="178" text-anchor="middle" font-size="8" fill="#93c5fd">臀部</text>
+        </g>
+        <!-- Hamstring -->
+        <g class="muscle-group" data-muscle="hamstring" onclick="selectMuscle('hamstring')" style="cursor:pointer" role="button" aria-label="ハムストリングを選択" tabindex="0">
+          <ellipse cx="85" cy="240" rx="17" ry="38" fill="#1a3550" stroke="#38bdf8" stroke-width="1.5"/>
+          <ellipse cx="115" cy="240" rx="17" ry="38" fill="#1a3550" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="85" y="243" text-anchor="middle" font-size="7" fill="#7dd3fc">ハム</text>
+        </g>
+        <!-- Calf back -->
+        <g class="muscle-group" data-muscle="calf" onclick="selectMuscle('calf')" style="cursor:pointer" role="button" aria-label="ふくらはぎを選択" tabindex="0">
+          <ellipse cx="85" cy="315" rx="12" ry="32" fill="#1a3550" stroke="#38bdf8" stroke-width="1.5"/>
+          <ellipse cx="115" cy="315" rx="12" ry="32" fill="#1a3550" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="85" y="318" text-anchor="middle" font-size="7" fill="#7dd3fc">腓腹</text>
+        </g>
+        <ellipse cx="82" cy="373" rx="17" ry="10" fill="#374151"/>
+        <ellipse cx="118" cy="373" rx="17" ry="10" fill="#374151"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<!-- Protocol panel -->
+<div id="protocol-panel" class="bg-gray-900 rounded-xl p-4 mb-3 hidden">
+  <div class="flex justify-between items-start mb-3">
+    <div>
+      <p class="text-xs text-gray-400">選択部位</p>
+      <p id="muscle-name" class="text-lg font-bold text-sky-300"></p>
+    </div>
+    <div class="text-right">
+      <p class="text-xs text-gray-400">シーン</p>
+      <p id="scene-name" class="text-sm text-yellow-300 font-bold"></p>
+    </div>
+  </div>
+  <div class="grid grid-cols-3 gap-3 mb-3 text-center">
+    <div class="bg-gray-800 rounded-lg p-2">
+      <p class="text-xs text-gray-400">時間</p>
+      <p id="proto-duration" class="text-sky-300 font-bold text-lg"></p>
+    </div>
+    <div class="bg-gray-800 rounded-lg p-2">
+      <p class="text-xs text-gray-400">圧力</p>
+      <p id="proto-pressure" class="text-green-400 font-bold text-lg"></p>
+    </div>
+    <div class="bg-gray-800 rounded-lg p-2">
+      <p class="text-xs text-gray-400">周波数</p>
+      <p id="proto-hz" class="text-orange-300 font-bold text-lg"></p>
+    </div>
+  </div>
+  <p id="proto-notes" class="text-xs text-gray-300 bg-gray-800 rounded-lg p-2 mb-3"></p>
+  <!-- Timer -->
+  <div class="flex gap-2 items-center">
+    <div id="proto-timer" class="text-3xl font-mono font-bold text-white flex-1 text-center" aria-live="polite">-</div>
+    <button id="timer-btn" onclick="toggleProtoTimer()" class="bg-sky-700 hover:bg-sky-600 font-bold py-2 px-4 rounded-xl text-sm" aria-label="タイマー開始・停止">▶</button>
+    <button onclick="logSession()" class="bg-green-700 hover:bg-green-600 font-bold py-2 px-4 rounded-xl text-sm" aria-label="セッション記録">記録</button>
+  </div>
+</div>
+
+<!-- Session log -->
+<div class="bg-gray-900 rounded-xl p-4 mb-6">
+  <div class="flex justify-between mb-2">
+    <p class="text-xs text-gray-400">セッション記録</p>
+    <button onclick="clearSessions()" class="text-xs text-red-500 hover:text-red-400" aria-label="記録を削除">削除</button>
+  </div>
+  <div id="session-log" class="space-y-1 max-h-32 overflow-y-auto text-xs"></div>
+</div>
+
+</div>
+
+<script>
+const MUSCLES = {
+  chest:     { name:'胸（大胸筋）' },
+  abs:       { name:'腹筋' },
+  shoulder:  { name:'肩（三角筋）' },
+  bicep:     { name:'上腕二頭筋' },
+  quad:      { name:'大腿四頭筋' },
+  calf:      { name:'ふくらはぎ' },
+  trap:      { name:'僧帽筋' },
+  lat:       { name:'広背筋' },
+  glute:     { name:'臀筋（大臀筋）' },
+  hamstring: { name:'ハムストリング' },
+};
+
+const PROTOCOLS = {
+  post: {
+    chest:     { duration:'60秒', pressure:'中', hz:'30-40Hz', notes:'運動後は筋肉の緊張をほぐす。大胸筋の起始・停止に沿ってゆっくり移動。' },
+    abs:       { duration:'30秒', pressure:'軽', hz:'20-30Hz', notes:'腹部は内臓が近いため軽い圧力で。横方向に動かす。' },
+    shoulder:  { duration:'45秒', pressure:'中', hz:'30-40Hz', notes:'三角筋前部・中部・後部を分けて各15秒。インピンジメント回避。' },
+    bicep:     { duration:'45秒', pressure:'軽〜中', hz:'25-35Hz', notes:'筋腹中央を中心に。肘関節付近は避ける。' },
+    quad:      { duration:'90秒', pressure:'強', hz:'35-45Hz', notes:'大腿骨に沿って近位〜遠位方向。内側・外側・中央の3ラインを各30秒。' },
+    calf:      { duration:'60秒', pressure:'中', hz:'30-40Hz', notes:'腓腹筋・ヒラメ筋を縦方向に。アキレス腱は避ける。' },
+    trap:      { duration:'60秒', pressure:'中〜強', hz:'35-45Hz', notes:'首の付根から肩口に向かって。首骨付近は避ける。' },
+    lat:       { duration:'90秒', pressure:'強', hz:'35-45Hz', notes:'脇の下から腰にかけて縦方向。各側45秒。' },
+    glute:     { duration:'90秒', pressure:'強', hz:'35-45Hz', notes:'坐骨神経走行を避け、筋腹中央を重点的に。大転子周辺は圧力を下げる。' },
+    hamstring: { duration:'90秒', pressure:'強', hz:'35-45Hz', notes:'近位（坐骨付近）→遠位方向。膝窩（膝裏）は必ず避ける。' },
+  },
+  'pre-sleep': {
+    chest:     { duration:'45秒', pressure:'軽', hz:'20-25Hz', notes:'就寝前は低周波・軽圧。副交感神経を促進。' },
+    abs:       { duration:'20秒', pressure:'極軽', hz:'15-20Hz', notes:'就寝前の腹部は最小限に。' },
+    shoulder:  { duration:'60秒', pressure:'軽', hz:'20-25Hz', notes:'一日の緊張をほぐす。首の付根から肩にかけて。' },
+    bicep:     { duration:'30秒', pressure:'軽', hz:'15-20Hz', notes:'ストレッチ補助として軽く。' },
+    quad:      { duration:'60秒', pressure:'軽〜中', hz:'20-30Hz', notes:'夜のリカバリーは低周波で血流促進が目的。' },
+    calf:      { duration:'60秒', pressure:'軽', hz:'20-25Hz', notes:'就寝前のむくみ対策に。足首方向へのリンパ流促進。' },
+    trap:      { duration:'90秒', pressure:'軽〜中', hz:'20-25Hz', notes:'一日中PC作業の疲れ対策に特に有効。ゆっくり移動。' },
+    lat:       { duration:'60秒', pressure:'軽', hz:'20-25Hz', notes:'深呼吸と組み合わせると効果的。' },
+    glute:     { duration:'60秒', pressure:'中', hz:'25-30Hz', notes:'座り仕事後の臀筋硬直解消に。' },
+    hamstring: { duration:'60秒', pressure:'軽', hz:'20-25Hz', notes:'就寝前は縦方向にゆっくり。翌朝の筋肉痛軽減効果。' },
+  },
+  morning: {
+    chest:     { duration:'30秒', pressure:'軽', hz:'25-30Hz', notes:'起床後は活性化目的。軽く全体を刺激する。' },
+    abs:       { duration:'20秒', pressure:'軽', hz:'20-25Hz', notes:'コアウォームアップとして。' },
+    shoulder:  { duration:'45秒', pressure:'軽〜中', hz:'25-35Hz', notes:'関節可動域改善。ショルダーサークルと組み合わせる。' },
+    bicep:     { duration:'30秒', pressure:'軽', hz:'20-30Hz', notes:'活性化ウォームアップ。' },
+    quad:      { duration:'60秒', pressure:'中', hz:'30-35Hz', notes:'朝のアクティベーション。歩行・ランニング前に効果的。' },
+    calf:      { duration:'45秒', pressure:'軽〜中', hz:'25-30Hz', notes:'起床後の血流促進。しびれ感の解消。' },
+    trap:      { duration:'60秒', pressure:'軽〜中', hz:'25-30Hz', notes:'朝の首・肩こりに。可動域改善目的。' },
+    lat:       { duration:'45秒', pressure:'中', hz:'25-35Hz', notes:'体幹活性化のウォームアップとして。' },
+    glute:     { duration:'45秒', pressure:'中', hz:'30-35Hz', notes:'臀筋アクティベーション。ヒップヒンジ動作前に有効。' },
+    hamstring: { duration:'60秒', pressure:'中', hz:'30-35Hz', notes:'朝の硬直したハムストを活性化。ストレッチとセットで。' },
+  },
+};
+
+const SCENE_NAMES = { post:'運動後', 'pre-sleep':'就寝前', morning:'起床後' };
+
+let currentScenario = 'post';
+let currentMuscle = null;
+let currentView = 'front';
+let protoRunning = false;
+let protoSeconds = 0;
+let protoMax = 60;
+let protoInterval = null;
+let sessions = JSON.parse(localStorage.getItem('massage-sessions')||'[]');
+
+function selectScenario(s) {
+  currentScenario=s;
+  document.querySelectorAll('.scene-btn').forEach(b=>b.classList.replace('bg-sky-700','bg-gray-700'));
+  document.getElementById('scene-'+s).classList.replace('bg-gray-700','bg-sky-700');
+  document.querySelectorAll('.scene-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+  document.getElementById('scene-'+s).setAttribute('aria-pressed','true');
+  if(currentMuscle) selectMuscle(currentMuscle);
+}
+
+function setView(v) {
+  currentView=v;
+  document.getElementById('front-view').style.display=v==='front'?'block':'none';
+  document.getElementById('back-view').style.display=v==='back'?'block':'none';
+  document.getElementById('view-front').className='text-sm px-3 py-1 rounded-lg '+(v==='front'?'bg-sky-700':'bg-gray-700');
+  document.getElementById('view-back').className='text-sm px-3 py-1 rounded-lg '+(v==='back'?'bg-sky-700':'bg-gray-700');
+  document.getElementById('view-front').setAttribute('aria-pressed', v==='front');
+  document.getElementById('view-back').setAttribute('aria-pressed', v==='back');
+}
+
+function selectMuscle(m) {
+  currentMuscle=m;
+  const muscle=MUSCLES[m];
+  const proto=PROTOCOLS[currentScenario][m];
+  document.getElementById('protocol-panel').classList.remove('hidden');
+  document.getElementById('muscle-name').textContent=muscle.name;
+  document.getElementById('scene-name').textContent=SCENE_NAMES[currentScenario];
+  document.getElementById('proto-duration').textContent=proto.duration;
+  document.getElementById('proto-pressure').textContent=proto.pressure;
+  document.getElementById('proto-hz').textContent=proto.hz;
+  document.getElementById('proto-notes').textContent=proto.notes;
+
+  // Extract seconds from duration
+  const match=proto.duration.match(/(\d+)/);
+  protoMax=match?parseInt(match[1]):60;
+  protoSeconds=protoMax;
+  document.getElementById('proto-timer').textContent=String(protoMax)+'秒';
+  if(protoRunning){ clearInterval(protoInterval); protoRunning=false; document.getElementById('timer-btn').textContent='▶'; }
+
+  // Highlight selected muscle in SVG
+  document.querySelectorAll('.muscle-group').forEach(g=>{
+    const isSel=g.dataset.muscle===m;
+    g.querySelectorAll('ellipse,rect').forEach(el=>{
+      if(isSel) { el.style.filter='brightness(2)'; }
+      else { el.style.filter=''; }
+    });
+  });
+}
+
+function toggleProtoTimer() {
+  if(protoRunning){
+    clearInterval(protoInterval); protoRunning=false;
+    document.getElementById('timer-btn').textContent='▶';
+  } else {
+    if(protoSeconds<=0) protoSeconds=protoMax;
+    protoRunning=true;
+    document.getElementById('timer-btn').textContent='⏸';
+    protoInterval=setInterval(()=>{
+      protoSeconds--;
+      document.getElementById('proto-timer').textContent=protoSeconds+'秒';
+      if(protoSeconds<=0){
+        clearInterval(protoInterval); protoRunning=false;
+        document.getElementById('timer-btn').textContent='▶';
+        document.getElementById('proto-timer').textContent='完了!';
+      }
+    },1000);
+  }
+}
+
+function logSession() {
+  if(!currentMuscle) return;
+  const muscle=MUSCLES[currentMuscle];
+  const proto=PROTOCOLS[currentScenario][currentMuscle];
+  const entry={
+    date: new Date().toLocaleDateString('ja-JP'),
+    time: new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),
+    muscle: muscle.name,
+    scene: SCENE_NAMES[currentScenario],
+    duration: proto.duration,
+  };
+  sessions.unshift(entry);
+  if(sessions.length>30) sessions.pop();
+  localStorage.setItem('massage-sessions',JSON.stringify(sessions));
+  renderSessions();
+}
+
+function renderSessions() {
+  const container=document.getElementById('session-log');
+  container.innerHTML='';
+  if(sessions.length===0){
+    const p=document.createElement('p'); p.className='text-gray-600'; p.textContent='記録なし'; container.appendChild(p); return;
+  }
+  sessions.forEach(s=>{
+    const div=document.createElement('div'); div.className='flex justify-between bg-gray-800 rounded px-2 py-1';
+    const left=document.createElement('span'); left.className='text-gray-300';
+    left.textContent=s.date+' '+s.time+' | '+s.muscle;
+    const right=document.createElement('span'); right.className='text-sky-400';
+    right.textContent=s.scene+' '+s.duration;
+    div.appendChild(left); div.appendChild(right); container.appendChild(div);
+  });
+}
+
+function clearSessions() {
+  if(!confirm('記録を削除しますか？')) return;
+  sessions=[]; localStorage.removeItem('massage-sessions'); renderSessions();
+}
+
+renderSessions();
+</script>
+</body>
+</html>
